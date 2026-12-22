@@ -94,8 +94,15 @@ public class Withdrawal extends JFrame implements ActionListener{
                     }
                     
                     c1.s.executeUpdate("insert into bank values('"+pin+"', '"+date+"', 'Withdrawl', '"+amount+"')");
+
+                    // The withdrawal is now committed in MySQL. Publish a
+                    // withdrawal event to Kafka as a fire-and-forget step: it
+                    // runs off the UI thread and never fails the withdrawal if
+                    // the broker is slow or unavailable.
+                    publishWithdrawalEvent(c1, withdrawalAmount);
+
                     JOptionPane.showMessageDialog(null, "Rs. "+amount+" Debited Successfully");
-                    
+
                     setVisible(false);
                     new Transactions(pin).setVisible(true);
                 }
@@ -107,11 +114,55 @@ public class Withdrawal extends JFrame implements ActionListener{
                 e.printStackTrace();
                 System.out.println("error: "+e);
         }
-            
+
     }
 
-    
-    
+    /**
+     * Builds a {@link WithdrawalEvent} for the just-committed withdrawal and
+     * hands it to the Kafka producer. Wrapped in a Throwable-catch so that a
+     * missing Kafka library or an unreachable broker can never roll back or
+     * block the withdrawal the customer already completed.
+     *
+     * @param conn             the open DB connection (reused to look up the card)
+     * @param withdrawalAmount the amount already debited, in rupees
+     */
+    private void publishWithdrawalEvent(Conn conn, long withdrawalAmount) {
+        try {
+            WithdrawalEvent event = new WithdrawalEvent(
+                    java.util.UUID.randomUUID().toString(),
+                    maskedAccountReference(conn),
+                    WithdrawalEvent.TYPE_WITHDRAWAL,
+                    withdrawalAmount,
+                    java.time.Instant.now().toString(),
+                    WithdrawalEvent.STATUS_SUCCESS);
+            KafkaProducerService.getInstance().publishWithdrawal(event);
+        } catch (Throwable t) {
+            // Includes NoClassDefFoundError when the Kafka JARs are absent.
+            System.err.println("Could not publish withdrawal event: " + t);
+        }
+    }
+
+    /**
+     * Looks up the card number for the current PIN and returns a masked form, so
+     * the event and the audit trail carry a usable account reference without
+     * ever exposing the raw PIN or the full card number.
+     */
+    private String maskedAccountReference(Conn conn) {
+        try {
+            ResultSet rs = conn.s.executeQuery(
+                    "select cardnumber from login where pinnumber = '"+pin+"'");
+            if (rs.next()) {
+                String card = rs.getString("cardnumber");
+                if (card != null && card.length() >= 4) {
+                    return "XXXXXXXXXXXX" + card.substring(card.length() - 4);
+                }
+            }
+        } catch (Exception ignored) {
+            // fall through to the safe default
+        }
+        return "UNKNOWN";
+    }
+
     public static void main(String[] args){
         new Withdrawal("").setVisible(true);
     }

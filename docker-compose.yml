@@ -1,0 +1,51 @@
+# Local Apache Kafka broker for the ATM Simulator event-driven integration.
+#
+# Single-node Kafka running in KRaft mode (no ZooKeeper). This is for local
+# development only. The broker advertises localhost:9092, which is what the
+# Java application and the two consumers connect to by default.
+#
+#   Start:  docker compose up -d
+#   Logs:   docker compose logs -f kafka
+#   Stop:   docker compose down            (keeps data volume)
+#   Reset:  docker compose down -v         (also deletes the data volume)
+
+services:
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: atm-kafka
+    ports:
+      - "9092:9092"
+    environment:
+      # --- KRaft single-node: this node is both broker and controller ---
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+
+      # --- Listeners ---
+      # INTERNAL/CONTROLLER stay inside the container; PLAINTEXT is published to
+      # the host as localhost:9092 for the Java app and consumers.
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
+      # --- Single-node replication factors (must be 1 on one broker) ---
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+
+      # Convenience for local dev: let the app create the topic on first use.
+      # (An explicit create command is in KAFKA_INTEGRATION.md for production-like setups.)
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+volumes:
+  kafka-data:
