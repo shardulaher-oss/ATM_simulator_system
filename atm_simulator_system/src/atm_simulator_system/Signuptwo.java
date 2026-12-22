@@ -131,7 +131,7 @@ public class Signuptwo extends JFrame implements ActionListener{
         eyes.setBounds(300,590,100,30);
         add(eyes);
         
-        eno=new JRadioButton("No ");
+        eno=new JRadioButton("No");
         eno.setBounds(450,590,100,30);
         add(eno);
         

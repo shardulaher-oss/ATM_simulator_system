@@ -34,12 +34,12 @@ public class Signupthree extends JFrame implements ActionListener{
         r2.setBounds(350,180,250,20);
         add(r2);
         
-        r3=new JRadioButton("Saving Account");
+        r3=new JRadioButton("Current Account");
         r3.setFont(new Font("Raleway",Font.BOLD,16));
         r3.setBounds(100,220,250,20);
         add(r3);
-            
-        r4=new JRadioButton("Fixed Deposit Account");
+
+        r4=new JRadioButton("Recurring Deposit Account");
         r4.setFont(new Font("Raleway",Font.BOLD,16));
         r4.setBounds(350,220,250,20);
         add(r4);
@@ -154,7 +154,7 @@ public class Signupthree extends JFrame implements ActionListener{
                 acctype="Current Account";
             }
             else if(r4.isSelected()){
-                acctype="Reccuring Deposit Account";
+                acctype="Recurring Deposit Account";
             }
             
             Random random=new Random();
@@ -181,9 +181,9 @@ public class Signupthree extends JFrame implements ActionListener{
                 facility=facility + " E-statement";
             }
             try{
-               if(acctype.equals("")){
+               if(acctype == null){
                    JOptionPane.showMessageDialog(null,"Account type is required");
-               } 
+               }
                else{
                    Conn conn=new Conn();
                    String query1="insert into signupthree values('"+formno+"','"+acctype+"','"+cardnumber+"','"+pinnumber+"','"+facility+"')";
@@ -198,7 +198,8 @@ public class Signupthree extends JFrame implements ActionListener{
             }
         }
         else if(ae.getSource()==cancel){
-            
+            setVisible(false);
+            dispose();
         }
     }
     public static void main(String args[]){

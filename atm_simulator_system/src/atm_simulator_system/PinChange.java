@@ -87,9 +87,11 @@ public class PinChange extends JFrame implements ActionListener{
             if(ae.getSource()==b1){
                 if (t1.getText().equals("")){
                     JOptionPane.showMessageDialog(null, "Enter New PIN");
+                    return;
                 }
                 if (t2.getText().equals("")){
                     JOptionPane.showMessageDialog(null, "Re-Enter new PIN");
+                    return;
                 }
                 
                 Conn c1 = new Conn();

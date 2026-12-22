@@ -22,7 +22,7 @@ public class FastCash extends JFrame implements ActionListener {
         l3.setBounds(0, 0, 960, 1080);
         add(l3);
 
-        l1 = new JLabel("SELECT WITHDRAWL AMOUNT");
+        l1 = new JLabel("SELECT WITHDRAWAL AMOUNT");
         l1.setForeground(Color.WHITE);
         l1.setFont(new Font("System", Font.BOLD, 16));
 
@@ -89,9 +89,9 @@ public class FastCash extends JFrame implements ActionListener {
                 } else {
                     balance -= Integer.parseInt(rs.getString("amount"));
                 }
-            } String num = "17";
+            }
             if (ae.getSource() != b7 && balance < Integer.parseInt(amount)) {
-                JOptionPane.showMessageDialog(null, "Insuffient Balance");
+                JOptionPane.showMessageDialog(null, "Insufficient Balance");
                 return;
             }
 

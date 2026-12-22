@@ -89,7 +89,7 @@ public class Withdrawal extends JFrame implements ActionListener{
                        }
                     }
                     if(balance < withdrawalAmount){
-                        JOptionPane.showMessageDialog(null, "Insuffient Balance");
+                        JOptionPane.showMessageDialog(null, "Insufficient Balance");
                         return;
                     }
                     
