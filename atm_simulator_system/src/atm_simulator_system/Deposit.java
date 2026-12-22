@@ -58,8 +58,16 @@ public class Deposit extends JFrame implements ActionListener{
             String amount = t1.getText();
             Date date = new Date();
             if(ae.getSource()==b1){
-                if(t1.getText().equals("")){
-                    JOptionPane.showMessageDialog(null, "Please enter the Amount to you want to Deposit");
+                int depositAmount;
+                try {
+                    depositAmount = Integer.parseInt(amount.trim());
+                } catch (NumberFormatException e) {
+                    JOptionPane.showMessageDialog(null, "Please enter a valid amount");
+                    return;
+                }
+                if(depositAmount <= 0){
+                    JOptionPane.showMessageDialog(null, "Amount must be greater than zero");
+                    return;
                 }else{
                     Conn c1 = new Conn();
                     c1.s.executeUpdate("insert into bank values('"+pin+"', '"+date+"', 'Deposit', '"+amount+"')");

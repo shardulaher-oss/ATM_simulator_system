@@ -66,8 +66,16 @@ public class Withdrawal extends JFrame implements ActionListener{
             String amount = t1.getText();
             Date date = new Date();
             if(ae.getSource()==b1){
-                if(t1.getText().equals("")){
-                    JOptionPane.showMessageDialog(null, "Please enter the Amount to you want to Withdraw");
+                int withdrawalAmount;
+                try {
+                    withdrawalAmount = Integer.parseInt(amount.trim());
+                } catch (NumberFormatException e) {
+                    JOptionPane.showMessageDialog(null, "Please enter a valid amount");
+                    return;
+                }
+                if(withdrawalAmount <= 0 || withdrawalAmount > 10000){
+                    JOptionPane.showMessageDialog(null, "Enter an amount between Rs. 1 and Rs. 10,000");
+                    return;
                 }else{
                     Conn c1 = new Conn();
                     
@@ -80,7 +88,7 @@ public class Withdrawal extends JFrame implements ActionListener{
                            balance -= Integer.parseInt(rs.getString("amount"));
                        }
                     }
-                    if(balance < Integer.parseInt(amount)){
+                    if(balance < withdrawalAmount){
                         JOptionPane.showMessageDialog(null, "Insuffient Balance");
                         return;
                     }
